@@ -1,19 +1,20 @@
 /* تحدّي الأصحاب — Service Worker (offline-first)
    ارفع هذا الملف في نفس مجلد index.html.
    عند أي تحديث للعبة غيّر رقم الإصدار في السطر التالي ليتم تجديد الكاش عند الطلاب. */
-var VERSION = 'qd-grammora-v1.0.0';
+var VERSION = 'qd-v14.3.0';
 var CORE = VERSION + '-core';
 var RUNTIME = VERSION + '-runtime';
 
 /* ملفات أساسية + ملفات اختيارية (أي ملف غير موجود يتم تجاوزه بدون إفشال التثبيت) */
 var PRECACHE = [
-  './', 'index.html',
-  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
+  './', 'index.html', 'questions.js', 'words.js', 'curriculum.js', 'curriculum_p2.js', 'lessons.js',
+  'mister.png', 'mister-cheer.png', 'mister-hint.png', 'sarah.png',
+  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lemonada:wght@600;700&display=swap',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'
 ];
-var VOICES = [];
+var VOICES = ['ok', 'bad', 'win', 'report', 'combo', 'welcome', 'gift', 'build', 'tax', 'shield', 'rage', 'pet', 'police', 'cards', 'class']
+  .map(function (k) { return k + '.mp3'; });
 
 /* نطاقات تُخزَّن بنمط cache-first (خطوط جوجل + مكتبة Firebase) */
 var CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
