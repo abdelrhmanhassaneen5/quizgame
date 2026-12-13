@@ -1,5 +1,5 @@
 /* ==========================================================================
-   v14.4.0 — محمّل ملفات المنهج المنفصلة لكل صف تلقائياً (Smart Grade Loader)
+   v14.4.2 — محمّل ملفات المنهج المنفصلة لكل صف تلقائياً (Smart Grade Loader)
    يحاول تحميل data/curriculum_{stage}{grade}.js أولاً، وإذا لم يجده يعود إلى
    curriculum_{stage}{grade}.js في المجلد الرئيسي لضمان التوافق التام.
    ========================================================================== */
@@ -27,7 +27,7 @@ function loadGradeCurr(st, gr, cb) {
 
   function tryLoad(src, onFail) {
     var sc = document.createElement('script');
-    sc.src = src + '?v=14.4.1';
+    sc.src = src + '?v=14.4.2';
     sc.async = true;
     sc.onload = function () { finish(true); };
     sc.onerror = function () { if (onFail) onFail(); else finish(false); };
