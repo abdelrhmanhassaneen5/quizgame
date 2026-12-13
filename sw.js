@@ -1,7 +1,7 @@
 /* تحدّي الأصحاب — Service Worker (offline-first)
    ارفع هذا الملف في نفس مجلد index.html.
    عند أي تحديث للعبة غيّر رقم الإصدار في السطر التالي ليتم تجديد الكاش عند الطلاب. */
-var VERSION = 'qd-v14.4.0';
+var VERSION = 'qd-v14.4.1';
 var CORE = VERSION + '-core';
 var RUNTIME = VERSION + '-runtime';
 
@@ -12,7 +12,8 @@ var PRECACHE = [
   'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lemonada:wght@600;700&display=swap',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js'
 ];
 var VOICES = ['ok', 'bad', 'win', 'report', 'combo', 'welcome', 'gift', 'build', 'tax', 'shield', 'rage', 'pet', 'police', 'cards', 'class']
   .map(function (k) { return k + '.mp3'; });

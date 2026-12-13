@@ -1,8 +1,15 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import * as FS from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeAppCheck, ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 if(window.FIREBASE_CONFIG){
   const fbApp=initializeApp(window.FIREBASE_CONFIG);
+  try{
+    initializeAppCheck(fbApp,{
+      provider:new ReCaptchaV3Provider('6LdO10YuAAAAAEnw0LpRX_Tk2VRb4PSzaVclzGhe'),
+      isTokenAutoRefreshEnabled:true
+    });
+  }catch(e){console.warn('AppCheck init:',e)}
   const db=FS.getFirestore(fbApp);
   const auth=getAuth(fbApp);
   window.FB_ADMIN_EMAIL='';
