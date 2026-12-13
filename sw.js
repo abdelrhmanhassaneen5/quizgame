@@ -1,17 +1,18 @@
 /* تحدّي الأصحاب — Service Worker (offline-first)
    ارفع هذا الملف في نفس مجلد index.html.
    عند أي تحديث للعبة غيّر رقم الإصدار في السطر التالي ليتم تجديد الكاش عند الطلاب. */
-var VERSION = 'qd-v14.3.0';
+var VERSION = 'qd-v14.4.0';
 var CORE = VERSION + '-core';
 var RUNTIME = VERSION + '-runtime';
 
 /* ملفات أساسية + ملفات اختيارية (أي ملف غير موجود يتم تجاوزه بدون إفشال التثبيت) */
 var PRECACHE = [
-  './', 'index.html', 'questions.js', 'words.js', 'curriculum.js', 'curriculum_p2.js', 'lessons.js',
+  './', 'index.html', 'css/style.css', 'css/homework.css', 'js/firebase-init.js', 'js/app.js', 'js/loader.js', 'js/homework.js', 'js/security.js', 'questions.js', 'words.js', 'curriculum.js', 'data/curriculum_p2.js', 'lessons.js',
   'mister.png', 'mister-cheer.png', 'mister-hint.png', 'sarah.png',
   'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lemonada:wght@600;700&display=swap',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'
 ];
 var VOICES = ['ok', 'bad', 'win', 'report', 'combo', 'welcome', 'gift', 'build', 'tax', 'shield', 'rage', 'pet', 'police', 'cards', 'class']
   .map(function (k) { return k + '.mp3'; });

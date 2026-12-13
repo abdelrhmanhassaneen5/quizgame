@@ -1,0 +1,170 @@
+rules_version = '2';
+
+/* ==========================================================================
+   قواعد Firestore — منصة «تحدّي الأصحاب» / Grammora (مستر عبدالرحمن حسنين)
+
+   قبل النشر:
+   1) انسخ قواعدك الحالية احتياطياً (Firebase Console > Firestore > Rules).
+   2) جرّبها في Rules Playground أو Emulator قبل الضغط على Publish.
+   3) فعّل في Authentication > Sign-in method: Google و Anonymous (للواجبات).
+
+   معظم الطلاب يلعبون بدون تسجيل دخول، فلا يمكن ربط الكتابة بهوية الطالب
+   إلا في «الواجبات» (تستخدم Anonymous Auth). الباقي مقيَّد بالشكل والحجم
+   والسقف، والإدارة مقصورة على حساب المستر.
+   ========================================================================== */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---------- أدوات ---------- */
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'mbtsman@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function isNum(v) { return v is int || v is float; }
+
+    /* ---------- ثوابت قابلة للضبط ----------
+       MAX_NEW  : أعلى نقاط مسموحة عند إنشاء سجل الأسبوع.
+       MAX_STEP : أعلى زيادة مسموحة في عملية كتابة واحدة.
+       [ملاحظة] قيم افتراضية متحفظة؛ عدّلها بعد مراجعة مجموعة logs لتعرف
+       أكبر زيادة طبيعية. لو كانت ضيقة جداً ستُرفض مزامنة طالب مشروع. */
+    function maxNew()  { return 100000; }
+    function maxStep() { return 30000; }
+
+    /* ---------- الترتيب الأسبوعي والحلبات ---------- */
+    function validScore(d) {
+      return d.keys().hasOnly(['name', 'pts', 't'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 14
+        && isNum(d.pts) && d.pts >= 0 && d.pts <= 5000000
+        && d.t == request.time;
+    }
+    match /weeks/{wk}/scores/{uid} {
+      allow read: if true;
+      allow create: if validScore(request.resource.data)
+        && request.resource.data.pts <= maxNew();
+      allow update: if validScore(request.resource.data)
+        && request.resource.data.pts <= resource.data.pts + maxStep();
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- الزيارات ---------- */
+    match /visitors/{uid} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['last', 'v', 'first']);
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- سجلات النقاط (للمراقبة): الطالب يكتب فقط، والمستر يقرأ ---------- */
+    match /logs/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['u', 'n', 'w', 'g', 'sec', 'r', 't'])
+        && isNum(request.resource.data.g)
+        && request.resource.data.g >= -5000 && request.resource.data.g <= 5000
+        && request.resource.data.t == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    /* ---------- أسئلة الطلاب للمستر ---------- */
+    match /askq/{id} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['a', 'u', 'n', 's', 'g', 'q', 't'])
+        && request.resource.data.a == ''
+        && request.resource.data.q is string && request.resource.data.q.size() <= 1000;
+      allow update, delete: if isAdmin();
+    }
+
+    /* ---------- النسخ الاحتياطية بالكود ----------
+       أكواد الطلاب عشوائية (10 أحرف) فهي سرّ كافٍ.
+       أما مفتاح «يوميات سارة» فثابت ومعروف في الكود، فالكتابة عليه للمستر فقط. */
+    match /saves/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if code != 'SARAH22999' || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- إعدادات المنصة (تنبيه، يوتيوب، مكافأة) ---------- */
+    match /cfg/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    /* ---------- تعديلات النقاط من المستر ---------- */
+    match /adj/{uid} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isAdmin();
+    }
+
+    /* ---------- أكواد الهدايا ---------- */
+    match /gifts/{code} {
+      allow get: if true;
+      allow list, write: if isAdmin();
+    }
+
+    /* ---------- مجموعات السنتر ----------
+       الطالب يقرأها لفتح مجموعته بالكود، والكتابة للمستر فقط.
+       [ملاحظة] القراءة مفتوحة لأن التطبيق يجلب القائمة كاملة؛ الأفضل لاحقاً
+       تغييرها إلى قراءة مجموعة واحدة بكودها حمايةً لأسماء الطلاب. */
+    match /cgroups/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    /* ---------- الغارات ---------- */
+    match /raids/{uid}/list/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().size() <= 8;
+      allow update, delete: if isAdmin();
+    }
+
+    /* ---------- غرف التحدي الثنائي (مؤقتة وبلا بيانات حساسة) ---------- */
+    match /rooms/{code} {
+      allow get, create, update: if true;
+      allow list: if false;
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- الواجبات الأونلاين ---------- */
+    match /homeworks/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /hw_submissions/{id} {
+      /* قراءة تسليم واحد: صاحبه (المعرّف ينتهي بـ _uid) أو المستر.
+         نعتمد على المعرّف لا على resource لأن المستند قد لا يكون موجوداً بعد. */
+      allow get: if isAdmin()
+        || (request.auth != null && id.matches('.*_' + request.auth.uid));
+      allow list: if isAdmin()
+        || (request.auth != null && resource.data.studentUid == request.auth.uid);
+
+      allow create: if request.auth != null
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.hwId is string
+        && id == request.resource.data.hwId + '_' + request.auth.uid
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() >= 2
+        && request.resource.data.studentName.size() <= 60
+        && request.resource.data.answers is list
+        && request.resource.data.answers.size() <= 100
+        && request.resource.data.keys().hasOnly([
+             'hwId', 'hwTitle', 'grade', 'unit', 'studentUid', 'studentName',
+             'answers', 'results', 'correct', 'total', 'score', 'reward',
+             'earned', 'status', 'createdAt']);
+
+      /* التعديل للمستر فقط، وفي حقول التصحيح فقط */
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['score', 'earned', 'status', 'gradedAt', 'gradedBy']);
+      allow delete: if isAdmin();
+    }
+
+    /* أي مسار آخر: مغلق */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
